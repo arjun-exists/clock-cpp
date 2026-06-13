@@ -1,0 +1,15 @@
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterControlStatement: Never # brace stays on the same line as if/for/while
+  BeforeElse: true # else / else if drop to the line after }
+  BeforeCatch: true # same treatment for catch
+  AfterFunction: false # functions keep attached brace (flip to true if you want them broken)
+  AfterClass: false
+  AfterStruct: false
+  AfterNamespace: false
+  AfterEnum: false
