@@ -3,3 +3,4 @@ clock
 .cache/
 build/
 compile.sh
+.DS_Store

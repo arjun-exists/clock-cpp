@@ -2,11 +2,8 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <chrono>
-#include <cstdio>
 #include <ctime>
 #include <format>
-#include <iostream>
-#include <thread>
 
 using namespace std;
 
@@ -45,17 +42,33 @@ SDL_Texture *createFontTex(SDL_Renderer *renderer, TTF_Font *font,
     return tex;
 }
 
-bool drawClockFont(SDL_Renderer *renderer) {}
-
-bool drawColorChangeBtn(SDL_Renderer *renderer) {
+bool drawColorChangeBtn(SDL_Renderer *renderer, TTF_Font *font) {
     SDL_FRect btnRect = {10, 10, 150, 50};
     SDL_Color btnColor = {60, 60, 60, 255};
+
+    SDL_Color labelColor = {255, 255, 255, 255};
+    float labelWidth = 0, labelHeight = 0;
+
     if (!SDL_SetRenderDrawColor(renderer, btnColor.r, btnColor.g, btnColor.b,
                                 btnColor.a)) {
         return false;
     }
 
     SDL_RenderFillRect(renderer, &btnRect);
+
+    SDL_Texture *label =
+        createFontTex(renderer, font, "Change Color", labelColor);
+    if (!label) {
+        return false;
+    }
+
+    SDL_GetTextureSize(label, &labelWidth, &labelHeight);
+    SDL_FRect labelDst = {btnRect.x + (btnRect.w - labelWidth) / 2,
+                          btnRect.y + (btnRect.h - labelHeight) / 2, labelWidth,
+                          labelHeight};
+
+    SDL_RenderTexture(renderer, label, nullptr, &labelDst);
+    SDL_DestroyTexture(label);
 
     return true;
 }
@@ -73,6 +86,12 @@ int main(int, char **) {
 
     TTF_Font *font = TTF_OpenFont("font.ttf", 64);
     if (!font) {
+        SDL_Log("Failed to initialize font: %s", SDL_GetError());
+        return 1;
+    }
+
+    TTF_Font *labelFont = TTF_OpenFont("label-font.ttf", 16);
+    if (!labelFont) {
         SDL_Log("Failed to initialize font: %s", SDL_GetError());
         return 1;
     }
@@ -118,7 +137,7 @@ int main(int, char **) {
         SDL_RenderTexture(renderer, tex, nullptr, &dstrect);
         // Clock Font Rendering END
 
-        if (!drawColorChangeBtn(renderer)) {
+        if (!drawColorChangeBtn(renderer, labelFont)) {
             SDL_Log("Failed to render color change button: %s", SDL_GetError());
         }
 
